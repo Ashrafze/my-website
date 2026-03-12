@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toyota — Drive Your World</title>
+
+  <!--
+    ╔════════════════════════════════════════════════════╗
+    ║  TOYOTA SHOWROOM — Drive Your World               ║
+    ║  Aesthetic: Japanese Minimalism × Bold Confidence ║
+    ║  Palette: Toyota Red · Charcoal · Crisp White     ║
+    ║  Fonts: Oxanium (display) · Nunito Sans (body)    ║
+    ╚════════════════════════════════════════════════════╝
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;500;600;700;800&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ══════════════════════════════════════════════
+       DESIGN TOKENS — Toyota brand palette
+       ══════════════════════════════════════════════ */
+    :root {
+      --red:       #eb0a1e;        /* Toyota signature red    */
+      --red-dk:    #c00018;
+      --red-lt:    #ff2236;
+      --charcoal:  #1a1a1a;
+      --ink:       #2d2d2d;
+      --mid:       #6b6b6b;
+      --silver:    #9ca3af;
+      --fog:       #e5e7eb;
+      --mist:      #f3f4f6;
+      --white:     #ffffff;
+      --off-white: #fafafa;
+
+      --ff-display: 'Oxanium', monospace;
+      --ff-body:    'Nunito Sans', sans-serif;
+      --ease-spring: cubic-bezier(.34,1.56,.64,1);
+      --ease-out:    cubic-bezier(.16,1,.3,1);
+      --ease-in-out: cubic-bezier(.65,0,.35,1);
+      --shadow-sm:  0 2px 12px rgba(0,0,0,.08);
+      --shadow-md:  0 8px 32px rgba(0,0,0,.12);
+      --shadow-lg:  0 24px 64px rgba(0,0,0,.16);
+    }
+
+    /* ══════════════════════════════════════════════
+       RESET & BASE
+       ══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background: var(--white);
+      color: var(--ink);
+      font-family: var(--ff-body);
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a   { text-decoration: none; color: inherit; }
+    ul  { list-style: none; }
+    button { font-family: var(--ff-body); }
+
+    /* ══════════════════════════════════════════════
+       SCROLL REVEAL UTILITY
+       ══════════════════════════════════════════════ */
+    .sr { opacity: 0; transform: translateY(32px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+    .sr.in { opacity: 1; transform: none; }
+    .sr-l { opacity: 0; transform: translateX(-40px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+    .sr-r { opacity: 0; transform: translateX(40px);  transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+    .sr-l.in, .sr-r.in { opacity: 1; transform: none; }
+    .sr-scale { opacity: 0; transform: scale(.92); transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); }
+    .sr-scale.in { opacity: 1; transform: none; }
+    .d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s}
+    .d4{transition-delay:.4s} .d5{transition-delay:.5s} .d6{transition-delay:.6s}
+
+    /* ══════════════════════════════════════════════
+       PAGE LOADER
+       ══════════════════════════════════════════════ */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--charcoal);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2rem;
+      transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+    }
+    #loader.out { opacity: 0; transform: scale(1.05); pointer-events: none; }
+
+    .ld-oval {
+      width: 80px; height: 80px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* Toyota ellipses logo recreation with CSS */
+    .ld-oval svg { width: 80px; height: 52px; }
+    .ld-title {
+      font-family: var(--ff-display);
+      font-size: 1rem; letter-spacing: .4em;
+      text-transform: uppercase; color: var(--white);
+      opacity: 0; animation: ld-up .6s var(--ease-out) .3s forwards;
+    }
+    .ld-bar-wrap { width: 160px; height: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+    .ld-bar {
+      height: 100%; width: 0;
+      background: var(--red);
+      animation: ld-fill 1.6s var(--ease-in-out) .4s forwards;
+    }
+    @keyframes ld-fill { to { width: 100%; } }
+    @keyframes ld-up   { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    /* ══════════════════════════════════════════════
+       NAVIGATION
+       ══════════════════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 5vw;
+      transition: background .4s, box-shadow .4s, padding .4s;
+    }
+    nav.solid {
+      background: rgba(255,255,255,.97);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 var(--fog), var(--shadow-sm);
+      padding: 1rem 5vw;
+    }
+
+    /* Toyota wordmark */
+    .nav-logo {
+      display: flex; align-items: center; gap: .7rem;
+      font-family: var(--ff-display);
+      font-size: 1.25rem; font-weight: 700;
+      letter-spacing: .06em; color: var(--charcoal);
+    }
+    .nav-logo-oval {
+      display: flex;
+    }
+    .nav-logo-oval svg { width: 44px; height: 28px; }
+
+    .nav-links {
+      display: flex; gap: 2.5rem; align-items: center;
+    }
+    .nav-links a {
+      font-size: .82rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--mid);
+      position: relative;
+      transition: color .3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -3px; left: 0; right: 0;
+      height: 2px; background: var(--red);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .35s var(--ease-out);
+    }
+    .nav-links a:hover { color: var(--charcoal); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    .nav-cta {
+      padding: .6rem 1.6rem;
+      background: var(--red);
+      color: var(--white);
+      font-size: .78rem; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      border: none; cursor: pointer;
+      transition: background .3s, transform .3s, box-shadow .3s;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 10px 100%);
+    }
+    .nav-cta:hover {
+      background: var(--red-dk);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(235,10,30,.35);
+    }
+
+    /* Hamburger */
+    .nav-ham { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+    .nav-ham span { display: block; width: 24px; height: 2px; background: var(--charcoal); border-radius: 2px; transition: .35s; }
+    .nav-ham.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-ham.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-ham.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .mob-drawer {
+      display: none;
+      position: fixed; inset: 0; top: 0; z-index: 800;
+      background: var(--white);
+      flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem;
+      opacity: 0; pointer-events: none; transition: opacity .35s;
+    }
+    .mob-drawer.open { opacity: 1; pointer-events: all; }
+    .mob-drawer a {
+      font-family: var(--ff-display);
+      font-size: 2.2rem; font-weight: 700;
+      color: var(--charcoal); letter-spacing: .04em;
+      transition: color .3s;
+    }
+    .mob-drawer a:hover { color: var(--red); }
+
+    /* ══════════════════════════════════════════════
+       SECTION UTILITIES
+       ══════════════════════════════════════════════ */
+    section { padding: 7rem 5vw; }
+    .chip {
+      display: inline-flex; align-items: center; gap: .5rem;
+      font-family: var(--ff-display);
+      font-size: .65rem; font-weight: 700;
+      letter-spacing: .3em; text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1rem;
+    }
+    .chip::before { content: ''; display: block; width: 20px; height: 2px; background: var(--red); }
+    .sec-h {
+      font-family: var(--ff-display);
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 700; line-height: 1.05;
+      letter-spacing: -.01em; color: var(--charcoal);
+    }
+    .sec-h em { font-style: normal; color: var(--red); }
+    .sec-sub {
+      font-size: 1rem; color: var(--mid);
+      max-width: 460px; line-height: 1.8;
+      margin-top: .8rem;
+    }
+
+    /* ══════════════════════════════════════════════
+       HERO
+       ══════════════════════════════════════════════ */
+    #home {
+      min-height: 100vh;
+      background: var(--charcoal);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+      padding: 0;
+    }
+
+    /* Diagonal red stripe — signature geometric detail */
+    .hero-stripe {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .hero-stripe::before {
+      content: '';
+      position: absolute;
+      top: -20%; right: -5%; width: 55%; height: 140%;
+      background: linear-gradient(160deg, rgba(235,10,30,.12) 0%, transparent 60%);
+      transform: skewX(-8deg);
+    }
+    .hero-stripe::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; width: 3px; height: 100%;
+      background: var(--red);
+      opacity: .6;
+    }
+
+    /* Hero car slides container */
+    .hero-slides {
+      position: absolute; inset: 0;
+      overflow: hidden;
+    }
+    .hero-slide {
+      position: absolute; inset: 0;
+      opacity: 0;
+      transition: opacity 1.2s var(--ease-in-out);
+    }
+    .hero-slide.active { opacity: 1; }
+    .hero-slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 60%;
+      transform: scale(1.05);
+      transition: transform 8s linear;
+      filter: brightness(.5);
+    }
+    .hero-slide.active img { transform: scale(1.0); }
+
+    /* Hero content */
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 5vw;
+      flex: 1;
+      display: flex; flex-direction: column; justify-content: center;
+      padding-top: 10rem; padding-bottom: 6rem;
+      max-width: 760px;
+    }
+
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: .6rem;
+      font-family: var(--ff-display);
+      font-size: .65rem; font-weight: 700;
+      letter-spacing: .38em; text-transform: uppercase;
+      color: var(--red);
+      opacity: 0; animation: hero-in .7s var(--ease-out) .5s forwards;
+    }
+    .hero-eyebrow::before { content:''; width: 24px; height: 2px; background: var(--red); }
+
+    .hero-h1 {
+      font-family: var(--ff-display);
+      font-size: clamp(3.2rem, 9vw, 7.5rem);
+      font-weight: 800; line-height: .95;
+      letter-spacing: -.02em;
+      color: var(--white);
+      margin-top: 1.2rem;
+      opacity: 0; animation: hero-in .9s var(--ease-out) .7s forwards;
+    }
+    .hero-h1 .red { color: var(--red); display: block; }
+
+    .hero-p {
+      font-size: clamp(.95rem, 1.5vw, 1.1rem);
+      color: rgba(255,255,255,.6); max-width: 440px;
+      line-height: 1.8; margin-top: 1.6rem;
+      opacity: 0; animation: hero-in .8s var(--ease-out) .9s forwards;
+    }
+
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      margin-top: 2.6rem;
+      opacity: 0; animation: hero-in .8s var(--ease-out) 1.1s forwards;
+    }
+    .btn-red {
+      display: inline-flex; align-items: center; gap: .6rem;
+      padding: .85rem 2.2rem;
+      background: var(--red); color: var(--white);
+      font-size: .78rem; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; border: none; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 12px 100%);
+      transition: background .3s, transform .4s var(--ease-spring), box-shadow .3s;
+    }
+    .btn-red:hover {
+      background: var(--red-dk);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(235,10,30,.4);
+    }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: .6rem;
+      padding: .85rem 2.2rem;
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,.35);
+      color: rgba(255,255,255,.8);
+      font-size: .78rem; font-weight: 600; letter-spacing: .16em;
+      text-transform: uppercase; cursor: pointer;
+      transition: border-color .3s, color .3s, transform .4s var(--ease-spring);
+    }
+    .btn-ghost:hover {
+      border-color: var(--white); color: var(--white);
+      transform: translateY(-3px);
+    }
+
+    /* Car selector tabs at bottom of hero */
+    .hero-selector {
+      position: relative; z-index: 3;
+      display: flex; align-items: stretch;
+      background: rgba(10,10,10,.75);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hero-selector::-webkit-scrollbar { display: none; }
+
+    .hs-tab {
+      flex-shrink: 0; flex: 1; min-width: 140px;
+      display: flex; flex-direction: column; align-items: flex-start;
+      padding: 1.4rem 1.8rem;
+      border-right: 1px solid rgba(255,255,255,.06);
+      cursor: pointer;
+      position: relative;
+      transition: background .3s;
+    }
+    .hs-tab:last-child { border-right: none; }
+    .hs-tab::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--red);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .35s var(--ease-out);
+    }
+    .hs-tab.active::before, .hs-tab:hover::before { transform: scaleX(1); }
+    .hs-tab.active { background: rgba(235,10,30,.08); }
+
+    .hs-model {
+      font-family: var(--ff-display);
+      font-size: .88rem; font-weight: 700;
+      color: var(--white); letter-spacing: .04em;
+    }
+    .hs-type {
+      font-size: .62rem; font-weight: 600;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: rgba(255,255,255,.4); margin-top: .2rem;
+    }
+    .hs-price {
+      font-family: var(--ff-display);
+      font-size: .75rem; color: var(--red);
+      margin-top: .5rem; font-weight: 600;
+    }
+
+    @keyframes hero-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ══════════════════════════════════════════════
+       MODEL SPECS TICKER (between sections)
+       ══════════════════════════════════════════════ */
+    .ticker-band {
+      background: var(--red);
+      overflow: hidden;
+      padding: .85rem 0;
+    }
+    .ticker-track {
+      display: flex; gap: 3rem; align-items: center;
+      animation: ticker 24s linear infinite;
+      width: max-content; white-space: nowrap;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+    .ticker-item {
+      font-family: var(--ff-display);
+      font-size: .7rem; font-weight: 700;
+      letter-spacing: .26em; text-transform: uppercase;
+      color: rgba(255,255,255,.85);
+    }
+    .ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.4); flex-shrink: 0; }
+
+    /* ══════════════════════════════════════════════
+       COLLECTION SECTION
+       ══════════════════════════════════════════════ */
+    #collection { background: var(--off-white); }
+
+    .col-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      flex-wrap: wrap; gap: 1.5rem; margin-bottom: 4rem;
+    }
+
+    /* Filter tabs */
+    .col-filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .filter-tab {
+      padding: .5rem 1.3rem;
+      background: var(--white);
+      border: 1.5px solid var(--fog);
+      font-family: var(--ff-display);
+      font-size: .68rem; font-weight: 700;
+      letter-spacing: .16em; text-transform: uppercase;
+      color: var(--mid); cursor: pointer;
+      transition: all .3s;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 6px 100%);
+    }
+    .filter-tab:hover, .filter-tab.active {
+      background: var(--red); border-color: var(--red);
+      color: var(--white);
+    }
+
+    /* Car cards grid */
+    .cars-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    /* Card base */
+    .car-card {
+      background: var(--white);
+      border: 1px solid var(--fog);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: box-shadow .4s var(--ease-out), transform .4s var(--ease-out), border-color .3s;
+    }
+    .car-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-6px);
+      border-color: rgba(235,10,30,.2);
+    }
+
+    /* Column spans */
+    .c-wide  { grid-column: span 8; }
+    .c-med   { grid-column: span 4; }
+    .c-third { grid-column: span 4; }
+
+    /* Red top accent bar */
+    .car-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--red);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .5s var(--ease-out);
+      z-index: 2;
+    }
+    .car-card:hover::before { transform: scaleX(1); }
+
+    .car-img-wrap {
+      overflow: hidden;
+      background: var(--mist);
+      position: relative;
+    }
+    .c-wide  .car-img-wrap { height: 340px; }
+    .c-med   .car-img-wrap { height: 260px; }
+    .c-third .car-img-wrap { height: 240px; }
+
+    .car-img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 55%;
+      transform: scale(1.04);
+      transition: transform .8s var(--ease-out), filter .4s;
+      filter: brightness(.96);
+    }
+    .car-card:hover .car-img { transform: scale(1.0); filter: brightness(1.02); }
+
+    /* Badge */
+    .car-badge {
+      position: absolute; top: 1rem; left: 1rem; z-index: 2;
+      padding: .28rem .8rem;
+      background: var(--red); color: var(--white);
+      font-family: var(--ff-display);
+      font-size: .58rem; font-weight: 700; letter-spacing: .18em;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 6px 100%);
+    }
+    .car-badge.hybrid { background: #1a8a1a; }
+    .car-badge.new    { background: var(--red); }
+    .car-badge.popular{ background: var(--charcoal); }
+
+    /* Card body */
+    .car-body {
+      padding: 1.6rem 1.8rem 1.8rem;
+    }
+    .car-type {
+      font-size: .6rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--mid); margin-bottom: .3rem;
+    }
+    .car-name {
+      font-family: var(--ff-display);
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--charcoal); letter-spacing: .02em;
+    }
+    .c-wide .car-name { font-size: 2rem; }
+
+    /* Specs strip */
+    .car-specs {
+      display: flex; gap: 1.6rem;
+      padding: 1rem 0; margin: .8rem 0;
+      border-top: 1px solid var(--fog);
+      border-bottom: 1px solid var(--fog);
+    }
+    .spec-item {}
+    .sv { font-family: var(--ff-display); font-size: 1.1rem; font-weight: 700; color: var(--charcoal); line-height: 1; }
+    .sk { font-size: .58rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--silver); margin-top: .2rem; }
+
+    .car-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 1rem;
+    }
+    .car-price {
+      font-family: var(--ff-display);
+      font-size: 1.4rem; font-weight: 700; color: var(--red);
+    }
+    .car-price span { font-family: var(--ff-body); font-size: .75rem; color: var(--silver); font-weight: 400; }
+
+    .car-cta {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .6rem 1.4rem;
+      background: var(--charcoal); color: var(--white);
+      font-family: var(--ff-display);
+      font-size: .62rem; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; border: none; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 100%, 8px 100%);
+      transition: background .3s, transform .3s;
+    }
+    .car-cta:hover { background: var(--red); transform: scale(1.03); }
+
+    /* Hidden state for filter */
+    .car-card[data-hidden] {
+      display: none;
+    }
+
+    /* ══════════════════════════════════════════════
+       ABOUT TOYOTA SECTION
+       ══════════════════════════════════════════════ */
+    #about {
+      background: var(--charcoal);
+      position: relative; overflow: hidden;
+    }
+    /* Diagonal white cut */
+    #about::before {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 80px;
+      background: var(--white);
+      clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    }
+
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6rem; align-items: center;
+    }
+
+    .about-img-stack { position: relative; height: 520px; }
+    .about-img-main {
+      position: absolute; top: 0; left: 0; width: 78%; height: 82%;
+      object-fit: cover;
+      filter: brightness(.8);
+    }
+    .about-img-accent {
+      position: absolute; bottom: 0; right: 0; width: 55%; height: 55%;
+      object-fit: cover;
+      border: 4px solid var(--charcoal);
+      filter: brightness(.9);
+    }
+    /* Red geometric accent */
+    .about-img-geo {
+      position: absolute; top: -1rem; left: -1rem;
+      width: 80px; height: 80px;
+      border: 2px solid var(--red);
+      opacity: .6;
+    }
+    /* Number tag */
+    .about-num-tag {
+      position: absolute; bottom: 3rem; left: -.5rem;
+      background: var(--red); color: var(--white);
+      padding: 1rem 1.4rem;
+      font-family: var(--ff-display);
+    }
+    .ant-num { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+    .ant-label { font-size: .58rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; margin-top: .2rem; }
+
+    .about-text .chip { }
+    .about-text .sec-h { color: var(--white); }
+    .about-text .sec-sub { color: rgba(255,255,255,.55); max-width: 100%; }
+
+    .about-values {
+      margin-top: 2.5rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;
+    }
+    .about-val {
+      padding: 1.2rem 1.4rem;
+      border: 1px solid rgba(255,255,255,.08);
+      transition: border-color .3s, background .3s;
+    }
+    .about-val:hover { border-color: rgba(235,10,30,.4); background: rgba(235,10,30,.04); }
+    .av-icon { font-size: 1.5rem; margin-bottom: .5rem; }
+    .av-title { font-family: var(--ff-display); font-size: .82rem; font-weight: 700; color: var(--white); letter-spacing: .06em; text-transform: uppercase; }
+    .av-text  { font-size: .82rem; color: rgba(255,255,255,.45); margin-top: .3rem; line-height: 1.6; }
+
+    /* ══════════════════════════════════════════════
+       GALLERY SECTION
+       ══════════════════════════════════════════════ */
+    #gallery {
+      background: var(--white);
+      padding-top: 5rem;
+    }
+
+    .gallery-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 3rem;
+    }
+
+    /* Masonry-style grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: repeat(2, 280px);
+      gap: .8rem;
+    }
+
+    .gal-cell {
+      overflow: hidden; position: relative;
+      cursor: pointer;
+    }
+    .gal-cell:nth-child(1) { grid-column: span 5; grid-row: span 2; }
+    .gal-cell:nth-child(2) { grid-column: span 4; }
+    .gal-cell:nth-child(3) { grid-column: span 3; }
+    .gal-cell:nth-child(4) { grid-column: span 3; }
+    .gal-cell:nth-child(5) { grid-column: span 4; }
+    .gal-cell:nth-child(6) { grid-column: span 5; }
+
+    .gal-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .7s var(--ease-out), filter .5s;
+      filter: brightness(.85) saturate(.9);
+    }
+    .gal-cell:hover .gal-img { transform: scale(1.07); filter: brightness(1) saturate(1.1); }
+
+    .gal-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(26,26,26,.85), transparent 50%);
+      opacity: 0; transition: opacity .4s;
+      display: flex; align-items: flex-end; padding: 1.2rem 1.4rem;
+    }
+    .gal-cell:hover .gal-overlay { opacity: 1; }
+    .gal-caption {
+      font-family: var(--ff-display);
+      font-size: .72rem; font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase; color: var(--white);
+    }
+    .gal-caption span { color: var(--red); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 8000;
+      background: rgba(0,0,0,.94);
+      display: grid; place-items: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .4s;
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+    .lb-img {
+      max-width: 90vw; max-height: 85vh;
+      object-fit: contain;
+      transform: scale(.9);
+      transition: transform .5s var(--ease-spring);
+    }
+    .lightbox.open .lb-img { transform: none; }
+    .lb-close {
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      background: none; border: 1.5px solid rgba(255,255,255,.3);
+      color: var(--white); width: 44px; height: 44px;
+      font-size: 1.1rem; cursor: pointer;
+      display: grid; place-items: center;
+      transition: border-color .3s, background .3s;
+    }
+    .lb-close:hover { border-color: var(--red); background: rgba(235,10,30,.15); }
+
+    /* ══════════════════════════════════════════════
+       FEATURES / WHY TOYOTA BAND
+       ══════════════════════════════════════════════ */
+    #features { background: var(--mist); padding: 5rem 5vw; }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+      margin-top: 3.5rem;
+    }
+    .feat-card {
+      background: var(--white);
+      padding: 2rem 1.8rem;
+      border: 1px solid var(--fog);
+      border-bottom: 3px solid transparent;
+      transition: border-bottom-color .3s, box-shadow .4s, transform .4s var(--ease-out);
+    }
+    .feat-card:hover {
+      border-bottom-color: var(--red);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+    .feat-icon {
+      width: 48px; height: 48px;
+      background: rgba(235,10,30,.08);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 1.4rem; margin-bottom: 1.2rem;
+      transition: background .3s;
+    }
+    .feat-card:hover .feat-icon { background: rgba(235,10,30,.15); }
+    .feat-title { font-family: var(--ff-display); font-size: .95rem; font-weight: 700; color: var(--charcoal); letter-spacing: .04em; }
+    .feat-text  { font-size: .85rem; color: var(--mid); margin-top: .5rem; line-height: 1.7; }
+
+    /* ══════════════════════════════════════════════
+       CONTACT SECTION
+       ══════════════════════════════════════════════ */
+    #contact { background: var(--white); }
+    .contact-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start;
+    }
+
+    .contact-info { }
+    .contact-details { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 1.2rem; }
+    .cd {
+      display: flex; align-items: flex-start; gap: 1.2rem;
+      padding: 1.2rem 1.4rem;
+      border-left: 3px solid var(--fog);
+      transition: border-left-color .3s, background .3s;
+    }
+    .cd:hover { border-left-color: var(--red); background: rgba(235,10,30,.02); }
+    .cd-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .cd-label { font-size: .6rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--red); }
+    .cd-val   { font-size: .92rem; color: var(--charcoal); margin-top: .25rem; line-height: 1.5; }
+
+    /* Form */
+    .contact-form {}
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .fg { margin-bottom: 1.1rem; }
+    .fl { display: block; font-size: .62rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--mid); margin-bottom: .5rem; }
+    .fi, .fsel, .fta {
+      width: 100%; background: var(--mist);
+      border: 1.5px solid var(--fog);
+      padding: .85rem 1.1rem;
+      font-family: var(--ff-body); font-size: .9rem;
+      color: var(--charcoal); outline: none;
+      transition: border-color .3s, box-shadow .3s;
+    }
+    .fi:focus, .fsel:focus, .fta:focus {
+      border-color: var(--red);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(235,10,30,.08);
+    }
+    .fta { min-height: 130px; resize: vertical; }
+    .fsel { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%236b6b6b'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; }
+
+    .f-submit {
+      width: 100%; padding: 1rem;
+      background: var(--red); color: var(--white);
+      border: none; font-family: var(--ff-display);
+      font-size: .78rem; font-weight: 700; letter-spacing: .22em;
+      text-transform: uppercase; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 12px 100%);
+      transition: background .3s, transform .3s, box-shadow .3s;
+    }
+    .f-submit:hover { background: var(--red-dk); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(235,10,30,.32); }
+
+    .f-ok {
+      display: none; margin-top: 1rem;
+      padding: .9rem 1.2rem;
+      background: rgba(26,138,26,.06);
+      border: 1.5px solid rgba(26,138,26,.3);
+      font-size: .85rem; color: #1a6a1a;
+      align-items: center; gap: .5rem;
+    }
+    .f-ok.show { display: flex; }
+
+    /* ══════════════════════════════════════════════
+       TEST DRIVE MODAL
+       ══════════════════════════════════════════════ */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(10px);
+      display: grid; place-items: center;
+      opacity: 0; pointer-events: none; transition: opacity .4s;
+    }
+    .modal-bg.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--white);
+      width: min(540px, 92vw); padding: 3rem;
+      border-top: 4px solid var(--red);
+      transform: translateY(24px);
+      transition: transform .5s var(--ease-spring);
+    }
+    .modal-bg.open .modal-box { transform: none; }
+    .modal-close {
+      float: right; background: none; border: none;
+      font-size: 1.2rem; cursor: pointer; color: var(--mid);
+      transition: color .3s;
+    }
+    .modal-close:hover { color: var(--red); }
+    .modal-eyebrow { font-size: .62rem; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--red); margin-bottom: .5rem; clear: both; }
+    .modal-h { font-family: var(--ff-display); font-size: 1.8rem; font-weight: 700; color: var(--charcoal); margin-bottom: 1.6rem; }
+
+    /* ══════════════════════════════════════════════
+       FOOTER
+       ══════════════════════════════════════════════ */
+    footer {
+      background: var(--charcoal);
+      padding: 4.5rem 5vw 2.5rem;
+      border-top: 3px solid var(--red);
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3.5rem; margin-bottom: 3rem;
+    }
+    .footer-brand-name {
+      font-family: var(--ff-display);
+      font-size: 1.5rem; font-weight: 700;
+      letter-spacing: .06em; color: var(--white);
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .footer-brand-name svg { width: 40px; height: 26px; }
+    .footer-tagline { font-size: .83rem; color: rgba(255,255,255,.4); margin-top: .8rem; max-width: 240px; line-height: 1.7; }
+    .footer-social { display: flex; gap: .6rem; margin-top: 1.5rem; }
+    .footer-soc {
+      width: 34px; height: 34px;
+      border: 1px solid rgba(255,255,255,.12);
+      display: grid; place-items: center;
+      color: rgba(255,255,255,.5); font-size: .85rem;
+      cursor: pointer; transition: border-color .3s, color .3s, background .3s;
+    }
+    .footer-soc:hover { border-color: var(--red); color: var(--white); background: rgba(235,10,30,.15); }
+    .footer-col-title { font-family: var(--ff-display); font-size: .62rem; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--red); margin-bottom: 1.2rem; }
+    .footer-col ul { display: flex; flex-direction: column; gap: .65rem; }
+    .footer-col ul a { font-size: .82rem; color: rgba(255,255,255,.45); transition: color .3s; }
+    .footer-col ul a:hover { color: var(--white); }
+    .footer-bottom {
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+      font-size: .72rem; color: rgba(255,255,255,.3);
+    }
+
+    /* ══════════════════════════════════════════════
+       FLOATING BOOK BTN
+       ══════════════════════════════════════════════ */
+    .float-btn {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 800;
+      display: flex; align-items: center; gap: .6rem;
+      padding: .85rem 1.8rem;
+      background: var(--red); color: var(--white);
+      font-family: var(--ff-display); font-size: .7rem;
+      font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+      cursor: pointer; border: none;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 10px 100%);
+      box-shadow: 0 8px 28px rgba(235,10,30,.45);
+      animation: float-pulse 3s ease-in-out infinite;
+      transition: background .3s, transform .3s, box-shadow .3s;
+    }
+    .float-btn:hover {
+      background: var(--red-dk);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 14px 40px rgba(235,10,30,.55);
+      animation: none;
+    }
+    @keyframes float-pulse {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    /* ══════════════════════════════════════════════
+       RESPONSIVE
+       ══════════════════════════════════════════════ */
+    @media (max-width: 1100px) {
+      .c-wide  { grid-column: span 12; }
+      .c-med   { grid-column: span 6; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-img-stack { height: 360px; }
+      .contact-wrap { grid-template-columns: 1fr; gap: 3.5rem; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      section { padding: 4.5rem 5vw; }
+      nav { padding: 1.1rem 5vw; }
+      .nav-links, .nav-cta { display: none; }
+      .nav-ham { display: flex; }
+      .mob-drawer { display: flex; }
+      .c-third { grid-column: span 12; }
+      .c-med   { grid-column: span 12; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .about-values { grid-template-columns: 1fr; }
+      .gallery-grid {
+        grid-template-rows: repeat(6, 180px);
+      }
+      .gal-cell:nth-child(n) { grid-column: span 12; grid-row: span 1; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .hero-h1 { font-size: clamp(2.8rem, 11vw, 5rem); }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .hero-btns { flex-direction: column; align-items: stretch; }
+      .btn-red, .btn-ghost { justify-content: center; }
+      .features-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ LOADER ═══════════════ -->
+  <div id="loader">
+    <!--
+      Toyota oval logo recreated with SVG
+      Three interlocking ellipses: outer, horizontal, vertical
+    -->
+    <div class="ld-oval">
+      <svg viewBox="0 0 120 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer oval -->
+        <ellipse cx="60" cy="39" rx="58" ry="37" stroke="#eb0a1e" stroke-width="5" fill="none"/>
+        <!-- Horizontal inner oval -->
+        <ellipse cx="60" cy="39" rx="38" ry="18" stroke="#eb0a1e" stroke-width="5" fill="none"/>
+        <!-- Vertical inner oval -->
+        <ellipse cx="60" cy="39" rx="17" ry="37" stroke="#eb0a1e" stroke-width="5" fill="none"/>
+      </svg>
+    </div>
+    <div class="ld-title">Toyota · Drive Your World</div>
+    <div class="ld-bar-wrap"><div class="ld-bar"></div></div>
+  </div>
+
+  <!-- ═══════════════ NAV ═══════════════ -->
+  <nav id="main-nav">
+    <a href="#home" class="nav-logo">
+      <span class="nav-logo-oval">
+        <svg viewBox="0 0 120 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="39" rx="58" ry="37" stroke="#eb0a1e" stroke-width="5.5" fill="none"/>
+          <ellipse cx="60" cy="39" rx="38" ry="18" stroke="#eb0a1e" stroke-width="5.5" fill="none"/>
+          <ellipse cx="60" cy="39" rx="17" ry="37" stroke="#eb0a1e" stroke-width="5.5" fill="none"/>
+        </svg>
+      </span>
+      TOYOTA
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#collection">Collection</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+
+    <button class="nav-cta" id="nav-td-btn">Book Test Drive</button>
+    <button class="nav-ham" id="hamburger" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile drawer -->
+  <div class="mob-drawer" id="mob-drawer">
+    <a href="#home"       onclick="closeMob()">Home</a>
+    <a href="#collection" onclick="closeMob()">Collection</a>
+    <a href="#about"      onclick="closeMob()">About</a>
+    <a href="#gallery"    onclick="closeMob()">Gallery</a>
+    <a href="#contact"    onclick="closeMob()">Contact</a>
+    <a href="#"           onclick="openTD(); closeMob();">Test Drive</a>
+  </div>
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <section id="home">
+    <div class="hero-stripe"></div>
+
+    <!--
+      Hero slides: each uses an official Toyota car image.
+      Images are loaded from toyota.com media CDN paths.
+      onerror provides a graceful dark fallback.
+    -->
+    <div class="hero-slides" id="hero-slides">
+      <!-- Slide 1: Camry -->
+      <div class="hero-slide active">
+        <img
+          src="https://www.toyota.com/configurator/pub/lexicon/models/camry/2025/exterior/01/1200_755/1.png"
+          alt="Toyota Camry 2025"
+          onerror="this.src=''; this.parentElement.style.background='linear-gradient(135deg,#1a1a1a,#2d2d2d)'"
+        />
+      </div>
+      <!-- Slide 2: RAV4 -->
+      <div class="hero-slide">
+        <img
+          src="https://www.toyota.com/configurator/pub/lexicon/models/rav4/2025/exterior/01/1200_755/1.png"
+          alt="Toyota RAV4 2025"
+          onerror="this.src=''; this.parentElement.style.background='linear-gradient(135deg,#1a0a0a,#2d1010)'"
+        />
+      </div>
+      <!-- Slide 3: Prius -->
+      <div class="hero-slide">
+        <img
+          src="https://www.toyota.com/configurator/pub/lexicon/models/priusprime/2024/exterior/01/1200_755/1.png"
+          alt="Toyota Prius Prime"
+          onerror="this.src=''; this.parentElement.style.background='linear-gradient(135deg,#0a0a1a,#10102d)'"
+        />
+      </div>
+    </div>
+
+    <!-- Hero text content -->
+    <div class="hero-content">
+      <div class="hero-eyebrow">2025 Model Year — Now Available</div>
+      <h1 class="hero-h1">
+        Drive Your<br>
+        <span class="red">World</span>
+      </h1>
+      <p class="hero-p">
+        From city streets to mountain passes — discover Toyota's complete lineup of sedans, SUVs, and hybrids engineered to move you.
+      </p>
+      <div class="hero-btns">
+        <button class="btn-red" id="hero-td-btn">
+          Book Test Drive
+          <svg width="16" height="8" viewBox="0 0 16 8" fill="none">
+            <path d="M0 4h14M10 1l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a href="#collection" class="btn-ghost">View Collection</a>
+      </div>
+    </div>
+
+    <!--
+      Interactive car selector tabs — clicking changes the hero background slide
+      and updates which car is highlighted
+    -->
+    <div class="hero-selector" id="hero-selector">
+      <div class="hs-tab active" data-slide="0">
+        <div class="hs-model">Camry</div>
+        <div class="hs-type">Sedan</div>
+        <div class="hs-price">From $27,315</div>
+      </div>
+      <div class="hs-tab" data-slide="1">
+        <div class="hs-model">RAV4</div>
+        <div class="hs-type">SUV</div>
+        <div class="hs-price">From $29,950</div>
+      </div>
+      <div class="hs-tab" data-slide="2">
+        <div class="hs-model">Prius Prime</div>
+        <div class="hs-type">Hybrid</div>
+        <div class="hs-price">From $32,350</div>
+      </div>
+      <div class="hs-tab" data-slide="0">
+        <div class="hs-model">Corolla</div>
+        <div class="hs-type">Sedan</div>
+        <div class="hs-price">From $22,050</div>
+      </div>
+      <div class="hs-tab" data-slide="1">
+        <div class="hs-model">4Runner</div>
+        <div class="hs-type">SUV</div>
+        <div class="hs-price">From $38,220</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TICKER BAND ═══════════════ -->
+  <div class="ticker-band">
+    <div class="ticker-track" id="ticker-track"></div>
+  </div>
+
+  <!-- ═══════════════ COLLECTION ═══════════════ -->
+  <section id="collection">
+    <div class="col-header sr">
+      <div>
+        <div class="chip">Our Collection</div>
+        <h2 class="sec-h">Find Your<br><em>Perfect Toyota</em></h2>
+      </div>
+      <div class="col-filters">
+        <button class="filter-tab active" data-f="all">All Models</button>
+        <button class="filter-tab" data-f="sedan">Sedans</button>
+        <button class="filter-tab" data-f="suv">SUVs</button>
+        <button class="filter-tab" data-f="hybrid">Hybrids</button>
+        <button class="filter-tab" data-f="truck">Trucks</button>
+      </div>
+    </div>
+
+    <div class="cars-grid">
+
+      <!--
+        ── CAMRY — featured wide card
+        Official Toyota configurator image
+      -->
+      <div class="car-card c-wide sr d1" data-cat="sedan">
+        <div class="car-img-wrap">
+          <img class="car-img" loading="lazy"
+            src="https://www.toyota.com/configurator/pub/lexicon/models/camry/2025/exterior/01/1200_755/1.png"
+            alt="Toyota Camry 2025"
+            onerror="this.parentElement.style.background='linear-gradient(135deg,#e8e8e8,#d0d0d0)'">
+          <div class="car-badge new">2025 New</div>
+        </div>
+        <div class="car-body">
+          <div class="car-type">Sedan</div>
+          <div class="car-name">Camry</div>
+          <div class="car-specs">
+            <div class="spec-item"><div class="sv">203</div><div class="sk">Horsepower</div></div>
+            <div class="spec-item"><div class="sv">8.3s</div><div class="sk">0–60 mph</div></div>
+            <div class="spec-item"><div class="sv">32/42</div><div class="sk">MPG City/Hwy</div></div>
+            <div class="spec-item"><div class="sv">AWD</div><div class="sk">Drivetrain</div></div>
+          </div>
+          <div class="car-foot">
+            <div class="car-price">$27,315 <span>starting MSRP</span></div>
+            <button class="car-cta" onclick="openTD()">Build & Price →</button>
+          </div>
+        </div>
+      </div>
+
+      <!--
+        ── RAV4 Hybrid
+      -->
+      <div class="car-card c-med sr d2" data-cat="suv hybrid">
+        <div class="car-img-wrap">
+          <img class="car-img" loading="lazy"
+            src="https://www.toyota.com/configurator/pub/lexicon/models/rav4hybrid/2024/exterior/01/1200_755/1.png"
+            alt="Toyota RAV4 Hybrid"
+            onerror="this.parentElement.style.background='linear-gradient(135deg,#e0e8d0,#c8d8b8)'">
+          <div class="car-badge hybrid">Hybrid</div>
+        </div>
+        <div class="car-body">
+          <div class="car-type">SUV · Hybrid</div>
+          <div class="car-name">RAV4 Hybrid</div>
+          <div class="car-specs">
+            <div class="spec-item"><div class="sv">219</div><div class="sk">HP Combined</div></div>
+            <div class="spec-item"><div class="sv">38 MPG</div><div class="sk">Combined</div></div>
+          </div>
+          <div class="car-foot">
+            <div class="car-price">$31,025 <span>starting</span></div>
+            <button class="car-cta" onclick="openTD()">Explore →</button>
+          </div>
+        </div>
+      </div>
+
+      <!--
+        ── Prius Prime
+      -->
+      <div class="car-card c-third sr d2" data-cat="hybrid sedan">
+        <div class="car-img-wrap">
+          <img class="car-img" loading="lazy"
+            src="https://www.toyota.com/configurator/pub/lexicon/models/priusprime/2024/exterior/01/1200_755/1.png"
+            alt="Toyota Prius Prime 2024"
+            onerror="this.parentElement.style.background='linear-gradient(135deg,#d0d8e8,#b8c8d8)'">
+          <div class="car-badge hybrid">Plug-in Hybrid</div>
+        </div>
+        <div class="car-body">
+          <div class="car-type">Hybrid</div>
+          <div class="car-name">Prius Prime</div>
+          <div class="car-specs">
+            <div class="spec-item"><div class="sv">220</div><div class="sk">HP</div></div>
+            <div class="spec-item"><div class="sv">44 mi</div><div class="sk">EV Range</div></div>
+          </div>
+          <div class="car-foot">
+            <div class="car-price">$32,350 <span>starting</span></div>
+            <button class="car-cta" onclick="openTD()">Explore →</button>
+          </div>
+        </div>
+      </div>
+
+      <!--
+        ── Corolla
+      -->
+      <div class="car-card c-third sr d3" data-cat="sedan">
+        <div class="car-img-wrap">
+          <img class="car-img" loading="lazy"
+            src="https://www.toyota.com/configurator/pub/lexicon/models/corolla/2025/exterior/01/1200_755/1.png"
+            alt="Toyota Corolla 2025"
+            onerror="this.parentElement.style.background='linear-gradient(135deg,#e8e0d0,#d8cec0)'">
+          <div class="car-badge popular">Best Seller</div>
+        </div>
+        <div class="car-body">
+          <div class="car-type">Sedan</div>
+          <div class="car-name">Corolla</div>
+          <div class="car-specs">
+            <div class="spec-item"><div class="sv">169</div><div class="sk">HP</div></div>
+            <div class="spec-item"><div class="sv">30/38</div><div class="sk">MPG</div></div>
+          </div>
+          <div class="car-foot">
+            <div class="car-price">$22,050 <span>starting</span></div>
+            <button class="car-cta" onclick="openTD()">Explore →</button>
+          </div>
+        </div>
+      </div>
+
+      <!--
+        ── Tacoma
+      -->
+      <div class="car-card c-third sr d4" data-cat="truck">
+        <div class="car-img-wrap">
+          <img class="car-img" loading="lazy"
+            src="https://www.toyota.com/configurator/pub/lexicon/models/tacoma/2024/exterior/01/1200_755/1.png"
+            alt="Toyota Tacoma 2024"
+            onerror="this.parentElement.style.background='linear-gradient(135deg,#d8d0c0,#c8bfb0)'">
+          <div class="car-badge new">New Gen</div>
+        </div>
+        <div class="car-body">
+          <div class="car-type">Truck</div>
+          <div class="car-name">Tacoma</div>
+          <div class="car-specs">
+            <div class="spec-item"><div class="sv">278</div><div class="sk">HP</div></div>
+            <div class="spec-item"><div class="sv">6,000 lbs</div><div class="sk">Tow Rating</div></div>
+          </div>
+          <div class="car-foot">
+            <div class="car-price">$31,500 <span>starting</span></div>
+            <button class="car-cta" onclick="openTD()">Explore →</button>
+          </div>
+        </div>
+      </div>
+
+      <!--
+        ── 4Runner
+      -->
+      <div class="car-card c-med sr d3" data-cat="suv">
+        <div class="car-img-wrap">
+          <img class="car-img" loading="lazy"
+            src="https://www.toyota.com/configurator/pub/lexicon/models/4runner/2024/exterior/01/1200_755/1.png"
+            alt="Toyota 4Runner 2024"
+            onerror="this.parentElement.style.background='linear-gradient(135deg,#d0c8c0,#c0b8b0)'">
+          <div class="car-badge popular">Off-Road Icon</div>
+        </div>
+        <div class="car-body">
+          <div class="car-type">SUV</div>
+          <div class="car-name">4Runner</div>
+          <div class="car-specs">
+            <div class="spec-item"><div class="sv">270</div><div class="sk">HP V6</div></div>
+            <div class="spec-item"><div class="sv">4WD</div><div class="sk">Drivetrain</div></div>
+          </div>
+          <div class="car-foot">
+            <div class="car-price">$38,220 <span>starting</span></div>
+            <button class="car-cta" onclick="openTD()">Explore →</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.cars-grid -->
+  </section>
+
+  <!-- ═══════════════ ABOUT ═══════════════ -->
+  <section id="about">
+    <div class="about-grid">
+      <!-- Visual column -->
+      <div class="about-img-stack sr-l">
+        <!--
+          Main image: Toyota factory / heritage shot
+          Using Tacoma in desert as the main hero image
+        -->
+        <img class="about-img-main" loading="lazy"
+          src="https://www.toyota.com/configurator/pub/lexicon/models/tundra/2024/exterior/01/1200_755/1.png"
+          alt="Toyota Tundra"
+          onerror="this.style.background='#2a2a2a'">
+        <img class="about-img-accent" loading="lazy"
+          src="https://www.toyota.com/configurator/pub/lexicon/models/highlander/2024/exterior/01/1200_755/1.png"
+          alt="Toyota Highlander"
+          onerror="this.style.background='#333'">
+        <div class="about-img-geo"></div>
+        <div class="about-num-tag">
+          <div class="ant-num">90</div>
+          <div class="ant-label">Years of Innovation</div>
+        </div>
+      </div>
+
+      <!-- Text column -->
+      <div class="about-text sr-r">
+        <div class="chip">About Toyota</div>
+        <h2 class="sec-h">Born to <em>Move</em><br>the World</h2>
+        <p class="sec-sub" style="color:rgba(255,255,255,.55);">
+          Since 1937, Toyota has been at the forefront of automotive engineering — pioneering hybrid technology, setting global quality standards, and making the dream of mobility a reality for millions.
+        </p>
+
+        <div class="about-values">
+          <div class="about-val sr d1">
+            <div class="av-icon">⚙️</div>
+            <div class="av-title">Kaizen Philosophy</div>
+            <div class="av-text">Continuous improvement in every process, every car, every day.</div>
+          </div>
+          <div class="about-val sr d2">
+            <div class="av-icon">🌱</div>
+            <div class="av-title">Green Innovation</div>
+            <div class="av-text">Pioneers of the Prius — over 20 million hybrids on the road.</div>
+          </div>
+          <div class="about-val sr d3">
+            <div class="av-icon">🏆</div>
+            <div class="av-title">Proven Reliability</div>
+            <div class="av-text">Ranked #1 for quality and dependability year after year.</div>
+          </div>
+          <div class="about-val sr d4">
+            <div class="av-icon">🌍</div>
+            <div class="av-title">Global Reach</div>
+            <div class="av-text">Sold in 170+ countries with 300,000+ dedicated associates.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FEATURES ═══════════════ -->
+  <section id="features">
+    <div style="text-align:center; max-width: 580px; margin: 0 auto;" class="sr">
+      <div class="chip" style="justify-content:center;">Why Choose Toyota</div>
+      <h2 class="sec-h" style="text-align:center;">The Toyota<br><em>Advantage</em></h2>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card sr d1">
+        <div class="feat-icon">🛡️</div>
+        <div class="feat-title">Toyota Safety Sense</div>
+        <div class="feat-text">Pre-collision system, lane departure alert, and automatic high beams — standard across all models.</div>
+      </div>
+      <div class="feat-card sr d2">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Hybrid Technology</div>
+        <div class="feat-text">Self-charging hybrid systems that seamlessly blend electric and combustion power for maximum efficiency.</div>
+      </div>
+      <div class="feat-card sr d3">
+        <div class="feat-icon">🔧</div>
+        <div class="feat-title">ToyotaCare</div>
+        <div class="feat-text">Two years of complimentary maintenance included with every new vehicle purchase.</div>
+      </div>
+      <div class="feat-card sr d4">
+        <div class="feat-icon">📱</div>
+        <div class="feat-title">Toyota Connected</div>
+        <div class="feat-text">Seamless smartphone integration, remote start, and over-the-air software updates.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ GALLERY ═══════════════ -->
+  <section id="gallery">
+    <div class="gallery-header sr">
+      <div>
+        <div class="chip">Gallery</div>
+        <h2 class="sec-h">In Every<br><em>Detail</em></h2>
+      </div>
+      <a href="#collection" class="btn-red" style="align-self:flex-end">View All Models</a>
+    </div>
+
+    <!--
+      Asymmetric gallery grid — 12 columns, 2 rows.
+      Clicking a cell opens the lightbox.
+    -->
+    <div class="gallery-grid">
+      <div class="gal-cell sr d1" onclick="openLB(this.querySelector('img').src)">
+        <img class="gal-img" loading="lazy"
+          src="https://www.toyota.com/configurator/pub/lexicon/models/camry/2025/exterior/02/1200_755/1.png"
+          alt="Camry Side Profile"
+          onerror="this.parentElement.style.background='#e0e0e0'">
+        <div class="gal-overlay"><span class="gal-caption">Camry · <span>2025</span></span></div>
+      </div>
+      <div class="gal-cell sr d2" onclick="openLB(this.querySelector('img').src)">
+        <img class="gal-img" loading="lazy"
+          src="https://www.toyota.com/configurator/pub/lexicon/models/rav4hybrid/2024/exterior/02/1200_755/1.png"
+          alt="RAV4 Hybrid Side"
+          onerror="this.parentElement.style.background='#d0e0d0'">
+        <div class="gal-overlay"><span class="gal-caption">RAV4 Hybrid · <span>2024</span></span></div>
+      </div>
+      <div class="gal-cell sr d3" onclick="openLB(this.querySelector('img').src)">
+        <img class="gal-img" loading="lazy"
+          src="https://www.toyota.com/configurator/pub/lexicon/models/corolla/2025/exterior/02/1200_755/1.png"
+          alt="Corolla Side"
+          onerror="this.parentElement.style.background='#e0d8d0'">
+        <div class="gal-overlay"><span class="gal-caption">Corolla · <span>2025</span></span></div>
+      </div>
+      <div class="gal-cell sr d2" onclick="openLB(this.querySelector('img').src)">
+        <img class="gal-img" loading="lazy"
+          src="https://www.toyota.com/configurator/pub/lexicon/models/priusprime/2024/exterior/02/1200_755/1.png"
+          alt="Prius Prime Side"
+          onerror="this.parentElement.style.background='#d0d8e8'">
+        <div class="gal-overlay"><span class="gal-caption">Prius Prime · <span>2024</span></span></div>
+      </div>
+      <div class="gal-cell sr d4" onclick="openLB(this.querySelector('img').src)">
+        <img class="gal-img" loading="lazy"
+          src="https://www.toyota.com/configurator/pub/lexicon/models/4runner/2024/exterior/02/1200_755/1.png"
+          alt="4Runner Side"
+          onerror="this.parentElement.style.background='#d8d0c0'">
+        <div class="gal-overlay"><span class="gal-caption">4Runner · <span>2024</span></span></div>
+      </div>
+      <div class="gal-cell sr d3" onclick="openLB(this.querySelector('img').src)">
+        <img class="gal-img" loading="lazy"
+          src="https://www.toyota.com/configurator/pub/lexicon/models/tundra/2024/exterior/02/1200_755/1.png"
+          alt="Tundra Side"
+          onerror="this.parentElement.style.background='#c8d0d8'">
+        <div class="gal-overlay"><span class="gal-caption">Tundra · <span>2024</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CONTACT ═══════════════ -->
+  <section id="contact">
+    <div class="contact-wrap">
+      <!-- Info column -->
+      <div class="contact-info sr-l">
+        <div class="chip">Get in Touch</div>
+        <h2 class="sec-h">Visit Our<br><em>Showroom</em></h2>
+        <p class="sec-sub">Our Toyota specialists are here to help you find your perfect vehicle. Visit us, call us, or book a test drive online.</p>
+
+        <div class="contact-details">
+          <div class="cd sr d1">
+            <div class="cd-icon">📍</div>
+            <div>
+              <div class="cd-label">Showroom Address</div>
+              <div class="cd-val">One Toyota Plaza, Torrance<br>California 90501, United States</div>
+            </div>
+          </div>
+          <div class="cd sr d2">
+            <div class="cd-icon">🕐</div>
+            <div>
+              <div class="cd-label">Opening Hours</div>
+              <div class="cd-val">Mon–Sat 9:00 AM – 7:00 PM<br>Sunday 11:00 AM – 5:00 PM</div>
+            </div>
+          </div>
+          <div class="cd sr d3">
+            <div class="cd-icon">📞</div>
+            <div>
+              <div class="cd-label">Phone</div>
+              <div class="cd-val">+1 (800) 331-4331</div>
+            </div>
+          </div>
+          <div class="cd sr d4">
+            <div class="cd-icon">✉️</div>
+            <div>
+              <div class="cd-label">Email</div>
+              <div class="cd-val">showroom@toyota.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form column -->
+      <div class="contact-form sr-r">
+        <div class="form-row">
+          <div class="fg">
+            <label class="fl" for="cf-name">Full Name</label>
+            <input class="fi" id="cf-name" type="text" placeholder="Your full name" />
+          </div>
+          <div class="fg">
+            <label class="fl" for="cf-email">Email Address</label>
+            <input class="fi" id="cf-email" type="email" placeholder="you@email.com" />
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl" for="cf-model">Model of Interest</label>
+          <select class="fsel" id="cf-model">
+            <option value="">Select a Toyota model…</option>
+            <option>Camry 2025</option>
+            <option>Corolla 2025</option>
+            <option>RAV4 Hybrid 2024</option>
+            <option>Prius Prime 2024</option>
+            <option>Tacoma 2024</option>
+            <option>4Runner 2024</option>
+            <option>Tundra 2024</option>
+            <option>Highlander 2024</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl" for="cf-phone">Phone Number</label>
+          <input class="fi" id="cf-phone" type="tel" placeholder="+1 (000) 000-0000" />
+        </div>
+        <div class="fg">
+          <label class="fl" for="cf-msg">Message</label>
+          <textarea class="fta" id="cf-msg" placeholder="How can we help you today?"></textarea>
+        </div>
+        <button class="f-submit" id="cf-submit">Send Enquiry →</button>
+        <div class="f-ok" id="cf-ok">✓ &nbsp; Thank you! A Toyota specialist will contact you within 24 hours.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">
+          <svg viewBox="0 0 120 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="60" cy="39" rx="58" ry="37" stroke="#eb0a1e" stroke-width="5" fill="none"/>
+            <ellipse cx="60" cy="39" rx="38" ry="18" stroke="#eb0a1e" stroke-width="5" fill="none"/>
+            <ellipse cx="60" cy="39" rx="17" ry="37" stroke="#eb0a1e" stroke-width="5" fill="none"/>
+          </svg>
+          TOYOTA
+        </div>
+        <p class="footer-tagline">Let's Go Places. Engineering the future of mobility since 1937.</p>
+        <div class="footer-social">
+          <a class="footer-soc" href="#" title="Instagram">◈</a>
+          <a class="footer-soc" href="#" title="Facebook">◉</a>
+          <a class="footer-soc" href="#" title="YouTube">▶</a>
+          <a class="footer-soc" href="#" title="Twitter">𝕏</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Models</div>
+        <ul>
+          <li><a href="#">Sedans</a></li>
+          <li><a href="#">SUVs & Crossovers</a></li>
+          <li><a href="#">Hybrids</a></li>
+          <li><a href="#">Trucks</a></li>
+          <li><a href="#">Sports Cars</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Services</div>
+        <ul>
+          <li><a href="#">Test Drive</a></li>
+          <li><a href="#">Build & Price</a></li>
+          <li><a href="#">Finance Center</a></li>
+          <li><a href="#">Trade-In Value</a></li>
+          <li><a href="#">Service & Parts</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Company</div>
+        <ul>
+          <li><a href="#">About Toyota</a></li>
+          <li><a href="#">Sustainability</a></li>
+          <li><a href="#">Newsroom</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Toyota Motor Corporation. All rights reserved.</span>
+      <span>Privacy Policy · Terms of Use · Cookie Settings</span>
+    </div>
+  </footer>
+
+  <!-- ═══════════════ FLOATING BUTTON ═══════════════ -->
+  <button class="float-btn" id="float-td">🚗 Test Drive</button>
+
+  <!-- ═══════════════ LIGHTBOX ═══════════════ -->
+  <div class="lightbox" id="lightbox" onclick="closeLB()">
+    <button class="lb-close" onclick="closeLB()">✕</button>
+    <img class="lb-img" id="lb-img" src="" alt="Gallery" />
+  </div>
+
+  <!-- ═══════════════ TEST DRIVE MODAL ═══════════════ -->
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" onclick="closeTD()">✕</button>
+      <div class="modal-eyebrow">Toyota Showroom</div>
+      <h3 class="modal-h">Book Your Test Drive</h3>
+
+      <div class="form-row">
+        <div class="fg">
+          <label class="fl">Full Name</label>
+          <input class="fi" type="text" placeholder="Your name" />
+        </div>
+        <div class="fg">
+          <label class="fl">Phone</label>
+          <input class="fi" type="tel" placeholder="+1 (000) 000-0000" />
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Preferred Model</label>
+        <select class="fsel">
+          <option>Camry 2025</option>
+          <option>Corolla 2025</option>
+          <option>RAV4 Hybrid 2024</option>
+          <option>Prius Prime 2024</option>
+          <option>Tacoma 2024</option>
+          <option>4Runner 2024</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin-bottom:1.4rem">
+        <div class="fg">
+          <label class="fl">Preferred Date</label>
+          <input class="fi" type="date" />
+        </div>
+        <div class="fg">
+          <label class="fl">Preferred Time</label>
+          <input class="fi" type="time" />
+        </div>
+      </div>
+      <button class="f-submit" id="td-submit">Confirm Test Drive →</button>
+      <div class="f-ok" id="td-ok">✓ &nbsp; Your test drive is confirmed! We'll send a reminder to your phone.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       JAVASCRIPT
+       ═══════════════════════════════════════════════════ -->
+  <script>
+    /* ── Page Loader ── */
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('loader').classList.add('out'), 2100);
+    });
+
+    /* ── Nav scroll effect ── */
+    const mainNav = document.getElementById('main-nav');
+    window.addEventListener('scroll', () => {
+      mainNav.classList.toggle('solid', window.scrollY > 60);
+    }, { passive: true });
+
+    /* ── Scroll Reveal via IntersectionObserver ──
+       All elements with .sr, .sr-l, .sr-r classes are watched
+       and get the .in class added when they enter the viewport.
+    */
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          revealObs.unobserve(e.target); // once revealed, stop watching
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.sr, .sr-l, .sr-r, .sr-scale').forEach(el => revealObs.observe(el));
+
+    /* ── Hero Slideshow ──
+       Auto-rotates every 5s. Clicking a .hs-tab also changes the slide.
+    */
+    const slides   = document.querySelectorAll('.hero-slide');
+    const hsTabs   = document.querySelectorAll('.hs-tab');
+    let currentSlide = 0;
+    let slideTimer;
+
+    function goSlide(index) {
+      slides[currentSlide].classList.remove('active');
+      hsTabs.forEach(t => t.classList.remove('active'));
+
+      currentSlide = index % slides.length;
+      slides[currentSlide].classList.add('active');
+
+      // Only activate the tab that matches this slide index
+      hsTabs.forEach(t => {
+        if (parseInt(t.dataset.slide) === currentSlide) t.classList.add('active');
+      });
+    }
+
+    // Auto-rotate every 5 seconds
+    function startSlideTimer() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => goSlide(currentSlide + 1), 5000);
+    }
+
+    hsTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        goSlide(parseInt(tab.dataset.slide));
+        startSlideTimer(); // reset timer on manual click
+      });
+    });
+
+    startSlideTimer();
+
+    /* ── Ticker Band population ── */
+    const tickerItems = [
+      'Camry 2025','RAV4 Hybrid','Prius Prime','Corolla Cross','Tundra TRD Pro',
+      '4Runner','Tacoma','Highlander Hybrid','Sienna PHEV','Crown Platinum',
+      'GR86','GR Supra','bZ4X Electric','Sequoia Hybrid','Venza'
+    ];
+    const track = document.getElementById('ticker-track');
+    // Double for seamless loop
+    [...tickerItems, ...tickerItems].forEach((item, i) => {
+      const span = document.createElement('span');
+      span.className = 'ticker-item'; span.textContent = item;
+      track.appendChild(span);
+      if (i < tickerItems.length * 2 - 1) {
+        const dot = document.createElement('span'); dot.className = 'ticker-dot';
+        track.appendChild(dot);
+      }
+    });
+
+    /* ── Collection Filter ── */
+    document.querySelectorAll('.filter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.f;
+        document.querySelectorAll('.car-card').forEach(card => {
+          const cats = card.dataset.cat || '';
+          const show = f === 'all' || cats.includes(f);
+          card.toggleAttribute('data-hidden', !show);
+          if (show) {
+            // Re-trigger the reveal animation
+            card.classList.remove('in');
+            setTimeout(() => card.classList.add('in'), 60);
+          }
+        });
+      });
+    });
+
+    /* ── Gallery Lightbox ── */
+    const lightbox = document.getElementById('lightbox');
+    const lbImg    = document.getElementById('lb-img');
+
+    function openLB(src) {
+      if (!src || src.endsWith('.png') === false && src.endsWith('.jpg') === false && !src.startsWith('http')) return;
+      lbImg.src = src;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLB() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeLB(); closeTD(); }
+    });
+
+    /* ── Test Drive Modal ── */
+    const modalBg = document.getElementById('modal-bg');
+
+    function openTD() {
+      modalBg.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeTD() {
+      modalBg.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Close modal on backdrop click
+    modalBg.addEventListener('click', e => { if (e.target === modalBg) closeTD(); });
+
+    // Wire up all "Book Test Drive" triggers
+    document.getElementById('nav-td-btn').addEventListener('click',  openTD);
+    document.getElementById('hero-td-btn').addEventListener('click', openTD);
+    document.getElementById('float-td').addEventListener('click',    openTD);
+
+    // Simulate form submission
+    document.getElementById('td-submit').addEventListener('click', () => {
+      document.getElementById('td-ok').classList.add('show');
+      setTimeout(closeTD, 2400);
+    });
+
+    document.getElementById('cf-submit').addEventListener('click', () => {
+      document.getElementById('cf-ok').classList.add('show');
+    });
+
+    /* ── Mobile Hamburger ── */
+    const hamburger = document.getElementById('hamburger');
+    const mobDrawer = document.getElementById('mob-drawer');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobDrawer.classList.toggle('open');
+      document.body.style.overflow = mobDrawer.classList.contains('open') ? 'hidden' : '';
+    });
+
+    function closeMob() {
+      hamburger.classList.remove('open');
+      mobDrawer.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    /* ── Card 3D tilt micro-interaction (desktop) ──
+       Cards subtly tilt in the direction of the mouse pointer
+       creating a depth illusion effect.
+    */
+    document.querySelectorAll('.car-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width  - .5) * 6;  // max ±3deg
+        const y = ((e.clientY - r.top)  / r.height - .5) * 4;
+        card.style.transform = `translateY(-6px) rotateY(${x}deg) rotateX(${-y}deg)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    /* ── Animated count-up for About section numbers ──
+       Triggered when the about section enters the viewport.
+    */
+    function countUp(el, target) {
+      let n = 0;
+      const step = target / 60;
+      const tick = setInterval(() => {
+        n = Math.min(n + step, target);
+        el.textContent = Math.floor(n);
+        if (n >= target) clearInterval(tick);
+      }, 22);
+    }
+
+    let counted = false;
+    new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && !counted) {
+        counted = true;
+        const numEl = document.querySelector('.ant-num');
+        if (numEl) countUp(numEl, 90);
+      }
+    }, { threshold: 0.4 }).observe(document.getElementById('about'));
+  </script>
+</body>
+</html>
